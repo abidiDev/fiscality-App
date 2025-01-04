@@ -50,16 +50,10 @@ class FiscalData
     private ?float $thMontant = null;
 
     #[ORM\Column(type: 'float')]
-    private ?float $cfeBase = null;
-
-    #[ORM\Column(type: 'float')]
     private ?float $cfeTaux = null;
 
     #[ORM\Column(type: 'float')]
     private ?float $cfeMontant = null;
-
-    #[ORM\Column(type: 'integer')]
-    private ?int $cfeArticles = null;
 
     #[ORM\Column(type: 'integer')]
     private ?int $year = null;
@@ -201,17 +195,6 @@ class FiscalData
         return $this;
     }
 
-    public function getCfeBase(): ?float
-    {
-        return $this->cfeBase;
-    }
-
-    public function setCfeBase(float $cfeBase): self
-    {
-        $this->cfeBase = $cfeBase;
-        return $this;
-    }
-
     public function getCfeTaux(): ?float
     {
         return $this->cfeTaux;
@@ -233,18 +216,6 @@ class FiscalData
         $this->cfeMontant = $cfeMontant;
         return $this;
     }
-
-    public function getCfeArticles(): ?int
-    {
-        return $this->cfeArticles;
-    }
-
-    public function setCfeArticles(int $cfeArticles): self
-    {
-        $this->cfeArticles = $cfeArticles;
-        return $this;
-    }
-
     public function getYear(): ?int
     {
         return $this->year;
