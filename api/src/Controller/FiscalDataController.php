@@ -16,6 +16,14 @@ class FiscalDataController
     }
 
 
+    //Test Route
+    #[Route('/api/test', name: 'test', methods: ['GET'])]
+    public function test(): JsonResponse
+    {
+        return new JsonResponse(['message' => 'Test route works!'], 200);
+    }
+
+
     //Endpoint for Graph 2, returns the data(department, tax, year) for the graph
     #[Route('/api/fiscal-data/graph2', name: 'graph2', methods: ['GET'])]
     public function graph2(Request $request): JsonResponse
