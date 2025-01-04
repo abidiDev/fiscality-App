@@ -7,6 +7,7 @@ use App\Service\Graph2Service; // Import pour Graph2Service
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
+use OpenApi\Annotations as OA;
 
 class FiscalDataController
 {
@@ -84,6 +85,7 @@ class FiscalDataController
      *        )
      *    )
      * )
+     * @Route("/api/fiscal-data/graph2", name="graph2", methods={"GET"})
      */
 
     // Endpoint pour Graph 2 - Récupération des données fiscales détaillées par département
