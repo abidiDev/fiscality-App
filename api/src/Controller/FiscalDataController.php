@@ -2,7 +2,7 @@
 
 namespace App\Controller;
 
-use App\Service\graph2Service;
+use App\Service\Graph2Service;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
@@ -11,8 +11,11 @@ use Symfony\Component\Routing\Annotation\Route;
 
 class FiscalDataController
 {
-    public function __construct(private graph2Service $graph2Service){
 
+    private Graph2Service $graph2Service;
+
+    public function __construct(Graph2Service $graph2Service){
+        $this->graph2Service = $graph2Service;
     }
 
 
@@ -38,7 +41,5 @@ class FiscalDataController
         }catch (\Exception $e){
             return new JsonResponse(['error' => 'Erreur dans le serveur'], 500);
         }
-
     }
-
 }
