@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useMemo } from "react";
-import * as d3 from "d3";
+import {  useRef, useState, useMemo } from "react";
 import {
   Card,
   CardContent,
@@ -10,8 +9,6 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import {
-  FranceRegions,
-  FranceRegionsColors,
   TaxTypes,
   taxTypesArray,
 } from "@/constants";
