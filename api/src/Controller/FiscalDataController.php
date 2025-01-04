@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Service\Graph3Service; // Import pour Graph3Service
 use App\Service\Graph2Service; // Import pour Graph2Service
+use App\Service\Graph1Service; // Import pour Graph2Service
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
@@ -12,11 +13,13 @@ class FiscalDataController
 {
     private Graph3Service $graph3Service; // Dépendance pour Graph3
     private Graph2Service $graph2Service; // Dépendance pour Graph2
+    private Graph1Service $graph1Service; // Dépendance pour Graph1
 
-    public function __construct(Graph3Service $graph3Service, Graph2Service $graph2Service)
+    public function __construct(Graph3Service $graph3Service, Graph2Service $graph2Service, Graph1Service $graph1Service)
     {
         $this->graph3Service = $graph3Service;
         $this->graph2Service = $graph2Service;
+        $this->graph1Service = $graph1Service;
     }
 
     // Endpoint pour Graph 3 - Récupération des données fiscales agrégées par région
@@ -72,4 +75,49 @@ class FiscalDataController
             ], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
+
+        #[Route('/api/graph1', name: 'api_graph1', methods: ['GET'])]
+        public function getChartData(
+            Request $request,
+            Graph1Service $chartService,
+
+        ): JsonResponse {
+            $taxType = strtolower($request->query->get('taxType', ''));
+            $startYear = (int) $request->query->get('startYear');
+            $endYear   = (int) $request->query->get('endYear');
+
+
+            $allowedTypes = ['cfe', 'fnb', 'fb', 'th'];
+            if (!in_array($taxType, $allowedTypes, true)) {
+                return $this->json(
+                    [
+                        'error' => "The type should be one of: " . implode(', ', $allowedTypes)
+                    ],
+                    405
+                );
+            }
+
+            // Vérifier le range pour l'année
+            if ($startYear < 2012 || $startYear > 2022 || $endYear < 2012 || $endYear > 2022) {
+                return $this->json(
+                    [
+                        'error' => "La date de début et la date de fin doivent être comprises entre 2012 et 2022"
+                    ],
+                    405
+                );
+            }
+
+            // Vérifier si startYear <= endYear
+            if ($startYear > $endYear) {
+                return $this->json(
+                    [
+                        'error' => "L'année de début ne peut pas être supérieure à l'année de fin"
+                    ],
+                    405
+                );
+            }
+
+            // Appeler le service
+            $data = $chartService->getTaxEvolution($taxType, $startYear, $endYear);
+            return $this->json($data, 200);
 }
