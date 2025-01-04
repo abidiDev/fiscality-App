@@ -5,6 +5,7 @@ namespace App\Service;
 use Doctrine\DBAL\Connection;
 
 class Graph2Service{
+    
     public function __construct(private Connection $connection){
 
     }
