@@ -42,6 +42,50 @@ class FiscalDataController
         }
     }
 
+
+    /**
+     * @OA\Get(
+     *     path="/api/fiscal-data/graph2",
+     *     summary="Graphe 2: Récupération des données fiscales détaillées par département",
+     *     @OA\Parameter(
+     *        name="department",
+     *        in="query",
+     *        description="Département à récupérer (ex, SEINE-MARITIME)",
+     *        required=true,
+     *        @OA\Schema(type="string")
+     *     ),
+     * 
+     *    @OA\Parameter(
+     *        name="taxType",
+     *        in="query",
+     *        description="Type de taxe (ex, th, fb, cfe)",
+     *        required=true,
+     *        @OA\Schema(type="string")
+     *     ),
+     * 
+     *     @OA\Parameter(
+     *        name="year",
+     *        in="query",
+     *        description="Année (ex, 2020)",
+     *        required=true,
+     *        @OA\Schema(type="integer"))
+     *    ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Graphe2: Données fiscales détaillées par département",
+     *        @OA\JsonContent(
+     *            type="array",
+     *            @OA\Items(
+     *                @OA\Property(property="commune", type="string"),
+     *                @OA\Property(property="rate", type="number"),
+     *                @OA\Property(property="vol", type="number"),
+     * 
+     *            )
+     *        )
+     *    )
+     * )
+     */
+
     // Endpoint pour Graph 2 - Récupération des données fiscales détaillées par département
     #[Route('/api/fiscal-data/graph2', name: 'get_fiscal_data_graph2', methods: ['GET'])]
     public function graph2(Request $request): JsonResponse
