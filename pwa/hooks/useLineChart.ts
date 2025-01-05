@@ -1,20 +1,10 @@
-import { useEffect } from "react";
+import { Dispatch, SetStateAction, useEffect, useMemo } from "react";
 import * as d3 from "d3";
-import { FranceRegionsColors } from "@/constants";
-import { FranceRegions } from "@/constants";
-import { HoveredPoint, LineDataPoint } from "@/components/line-chart/types";
-import { LineChartData } from "@/components/line-chart/types";
+import { HoveredPoint, LineChartData, LineDataPoint } from "@/components/line-chart/types";
+import { getMaxRate, getMinRate } from "@/components/line-chart";
 
 function sanitizeClassName(str: string): string {
   return str.replace(/[^a-zA-Z0-9-]/g, "-");
-}
-
-function getMinRate(data: LineChartData[]): number {
-  return Math.min(...data.flatMap((region) => region.values.map((point) => point.rate)));
-}
-
-function getMaxRate(data: LineChartData[]): number {
-  return Math.max(...data.flatMap((region) => region.values.map((point) => point.rate)));
 }
 
 interface UseLineChartProps {
@@ -22,16 +12,33 @@ interface UseLineChartProps {
   data: LineChartData[];
   startYear: number;
   endYear: number;
-  setHoveredPoint: (point: HoveredPoint | null) => void;
+  setHoveredPoint: Dispatch<SetStateAction<HoveredPoint | null>>;
 }
 
 export function useLineChart({ svgRef, data, startYear, endYear, setHoveredPoint }: UseLineChartProps) {
+  const colorScale = useMemo(() => {
+    return d3.scaleOrdinal<string>()
+      .domain(data.map(d => d.region))
+      .range(d3.schemeTableau10);
+  }, [data]);
+
+  const chartDimensions = useMemo(() => ({
+    margin: { top: 40, right: 120, bottom: 40, left: 60 },
+    width: 800 - 120 - 60, // total width - right margin - left margin
+    height: 600 - 40 - 40, // total height - top margin - bottom margin
+  }), []);
+
   useEffect(() => {
+    // Add guard clauses
     if (!svgRef.current) return;
+    if (!Array.isArray(data) || data.length === 0) return;
+
+    // Clear previous visualization
+    d3.select(svgRef.current).selectAll("*").remove();
 
     const margin = { top: 40, right: 120, bottom: 40, left: 60 };
-    const width = 600 - margin.left - margin.right;
-    const height = 400 - margin.top - margin.bottom;
+    const width = 800 - margin.left - margin.right;
+    const height = 600 - margin.top - margin.bottom;
 
     const svg = d3
       .select(svgRef.current)
@@ -135,61 +142,55 @@ export function useLineChart({ svgRef, data, startYear, endYear, setHoveredPoint
       .x((d) => x(d.year))
       .y((d) => y(d.rate));
 
+
     // Add lines for each region
     data.forEach((region) => {
+      const regionColor = colorScale(region.region);
+      
       // Add the line
       svg
         .append("path")
         .datum(region.values)
         .attr("fill", "none")
-        .attr("stroke", FranceRegionsColors[region.region as FranceRegions])
+        .attr("stroke", regionColor)
         .attr("stroke-width", 2)
         .attr("d", line);
 
       // Add dots for each data point
       svg
-        .selectAll(`.dot-${sanitizeClassName(region.region)}`)
+        .selectAll(`.dot-${sanitizeClassName(String(region.region))}`)
         .data(region.values)
         .join("circle")
-        .attr("class", `dot-${sanitizeClassName(region.region)}`)
+        .attr("class", `dot-${sanitizeClassName(String(region.region))}`)
         .attr("cx", (d) => x(d.year))
         .attr("cy", (d) => y(d.rate))
         .attr("r", 4)
-        .attr("fill", FranceRegionsColors[region.region as FranceRegions])
-        .attr("stroke", "#fff")
+        .attr("fill", regionColor)
+        .attr("stroke", "white")
         .attr("stroke-width", 2)
-        .on("mouseover", (event, d) => {
-          setHoveredPoint({ ...d, region: region.region });
+        .on("mouseover", function(event, d) {
+          d3.select(this)
+            .attr("r", 6)
+            .attr("stroke-width", 3);
+          setHoveredPoint({
+            year: d.year,
+            rate: d.rate,
+            region: region.region
+          });
         })
-        .on("mouseout", () => {
+        .on("mouseout", function() {
+          d3.select(this)
+            .attr("r", 4)
+            .attr("stroke-width", 2);
           setHoveredPoint(null);
         });
     });
 
-    // Add legend
-    const legend = svg
-      .append("g")
-      .attr("font-family", "sans-serif")
-      .attr("font-size", 12)
-      .attr("text-anchor", "start")
-      .selectAll("g")
-      .data(data)
-      .join("g")
-      .attr("transform", (d, i) => `translate(${width + 10},${i * 25})`);
 
-    legend
-      .append("rect")
-      .attr("x", 0)
-      .attr("width", 19)
-      .attr("height", 19)
-      .attr("fill", (d) => FranceRegionsColors[d.region as FranceRegions]);
+  }, [data, endYear, startYear, svgRef, setHoveredPoint, colorScale]);
 
-    legend
-      .append("text")
-      .attr("x", 24)
-      .attr("y", 9.5)
-      .attr("dy", "0.32em")
-      .text((d) => d.region);
-
-  }, [data, endYear, startYear, svgRef, setHoveredPoint]);
+  return { 
+    colorScale,
+    chartDimensions, // Export the dimensions
+  };
 } 

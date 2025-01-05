@@ -20,9 +20,9 @@ export function useScatterPlot({
   useEffect(() => {
     if (!svgRef.current) return;
 
-    const margin = { top: 40, right: 30, bottom: 40, left: 60 };
-    const width = 600 - margin.left - margin.right;
-    const height = 400 - margin.top - margin.bottom;
+    const margin = { top: 40, right: 60, bottom: 40, left: 60 };
+    const width = 1000 - margin.left - margin.right;
+    const height = 800 - margin.top - margin.bottom;
 
     const svg = d3
       .select(svgRef.current)
@@ -34,23 +34,26 @@ export function useScatterPlot({
     const x = d3
       .scaleLinear()
       .domain([
-        d3.min(data, (d) => d.rate) || 0,
-        d3.max(data, (d) => d.rate) || 0,
+        d3.min(data, (d) => d.rate * 0.95) || 0,
+        d3.max(data, (d) => d.rate * 1.05) || 0,
       ])
       .range([0, width])
       .nice();
 
     const y = d3
       .scaleLinear()
-      .domain([0, d3.max(data, (d) => d.volume) || 0])
+      .domain([
+        0,
+        d3.max(data, (d) => d.vol * 1.1) || 0,
+      ])
       .range([height, 0])
       .nice();
 
     const color = d3
       .scaleSequential()
       .domain([
-        d3.min(data, (d) => d.volume) || 0,
-        d3.max(data, (d) => d.volume) || 0,
+        d3.min(data, (d) => d.vol) || 0,
+        d3.max(data, (d) => d.vol) || 0,
       ])
       .interpolator(d3.interpolateViridis);
 
@@ -94,7 +97,7 @@ export function useScatterPlot({
       .style("text-anchor", "middle")
       .style("font-size", "14px")
       .style("fill", "#666")
-      .text("Volume collecté (Mio €)");
+      .text("Volume collecté (€)");
 
     // Add grid lines
     svg
@@ -134,9 +137,9 @@ export function useScatterPlot({
       .data(data)
       .join("circle")
       .attr("cx", (d) => x(d.rate))
-      .attr("cy", (d) => y(d.volume))
-      .attr("r", 8)
-      .attr("fill", (d) => color(d.volume))
+      .attr("cy", (d) => y(d.vol))
+      .attr("r", 5)
+      .attr("fill", (d) => color(d.vol))
       .attr("stroke", "#fff")
       .attr("stroke-width", 2)
       .attr("cursor", "pointer")
@@ -157,7 +160,7 @@ export function useScatterPlot({
       data.map((d) => ({
         commune: d.commune,
         x: x(d.rate),
-        y: y(d.volume),
+        y: y(d.vol),
       }))
     );
 
@@ -168,10 +171,10 @@ export function useScatterPlot({
       .join("text")
       .attr("class", "commune-label")
       .attr("x", (d) => x(d.rate))
-      .attr("y", (d) => y(d.volume) - 15)
+      .attr("y", (d) => y(d.vol) - 20)
       .text((d) => d.commune)
       .attr("text-anchor", "middle")
-      .attr("font-size", "12px")
+      .attr("font-size", "14px")
       .attr("font-weight", "bold")
       .attr("fill", "#333");
   }, [svgRef, data, selectedCommune, setHoveredCommune, setSelectedCommune]);
