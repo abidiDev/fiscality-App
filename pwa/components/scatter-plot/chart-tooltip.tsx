@@ -16,13 +16,13 @@ export function ChartTooltip({ data, hoveredCommune }: ChartTooltipProps) {
             <div
               className="absolute w-4 h-4"
               style={{
-                left: `${((item.rate - (d3.min(data, (d) => d.rate) || 0)) /
-                  ((d3.max(data, (d) => d.rate) || 0) -
-                    (d3.min(data, (d) => d.rate) || 0))) *
-                  510 +
+                left: `${((item.rate - (d3.min(data, (d) => d.rate * 0.95) || 0)) /
+                  ((d3.max(data, (d) => d.rate * 1.05) || 0) -
+                    (d3.min(data, (d) => d.rate * 0.95) || 0))) *
+                  (1000 - 120) +
                   60}px`,
-                top: `${(1 - item.volume / (d3.max(data, (d) => d.volume) || 1)) *
-                  320 +
+                top: `${(1 - item.vol / ((d3.max(data, (d) => d.vol * 1.1) || 1))) *
+                  (800 - 80) +
                   40}px`,
                 transform: "translate(-50%, -50%)",
                 pointerEvents: "none",
@@ -33,7 +33,7 @@ export function ChartTooltip({ data, hoveredCommune }: ChartTooltipProps) {
             <div className="p-2 space-y-1">
               <div className="font-bold">{item.commune}</div>
               <div>Taux d'imposition: {item.rate}%</div>
-              <div>Volume collecté: {item.volume.toLocaleString("fr-FR")} €</div>
+              <div>Volume collecté: {item.vol.toLocaleString("fr-FR")} €</div>
             </div>
           </TooltipContent>
         </Tooltip>

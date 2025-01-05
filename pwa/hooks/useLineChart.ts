@@ -1,16 +1,10 @@
-import { Dispatch, SetStateAction, useEffect } from "react";
+import { Dispatch, SetStateAction, useEffect, useMemo } from "react";
 import * as d3 from "d3";
 import { HoveredPoint, LineChartData, LineDataPoint } from "@/components/line-chart/types";
 import { getMaxRate, getMinRate } from "@/components/line-chart";
 
 function sanitizeClassName(str: string): string {
   return str.replace(/[^a-zA-Z0-9-]/g, "-");
-}
-
-function generateRandomColor(): string {
-  // Generate pastel colors for better visibility
-  const hue = Math.random() * 360;
-  return `hsl(${hue}, 70%, 60%)`;
 }
 
 interface UseLineChartProps {
@@ -22,6 +16,18 @@ interface UseLineChartProps {
 }
 
 export function useLineChart({ svgRef, data, startYear, endYear, setHoveredPoint }: UseLineChartProps) {
+  const colorScale = useMemo(() => {
+    return d3.scaleOrdinal<string>()
+      .domain(data.map(d => d.region))
+      .range(d3.schemeTableau10);
+  }, [data]);
+
+  const chartDimensions = useMemo(() => ({
+    margin: { top: 40, right: 120, bottom: 40, left: 60 },
+    width: 800 - 120 - 60, // total width - right margin - left margin
+    height: 600 - 40 - 40, // total height - top margin - bottom margin
+  }), []);
+
   useEffect(() => {
     // Add guard clauses
     if (!svgRef.current) return;
@@ -31,7 +37,7 @@ export function useLineChart({ svgRef, data, startYear, endYear, setHoveredPoint
     d3.select(svgRef.current).selectAll("*").remove();
 
     const margin = { top: 40, right: 120, bottom: 40, left: 60 };
-    const width = 1000 - margin.left - margin.right;
+    const width = 800 - margin.left - margin.right;
     const height = 600 - margin.top - margin.bottom;
 
     const svg = d3
@@ -136,14 +142,10 @@ export function useLineChart({ svgRef, data, startYear, endYear, setHoveredPoint
       .x((d) => x(d.year))
       .y((d) => y(d.rate));
 
-    // Create a color map for consistent colors per region
-    const regionColorMap = new Map(
-      data.map(region => [region.region, generateRandomColor()])
-    );
 
     // Add lines for each region
     data.forEach((region) => {
-      const regionColor = regionColorMap.get(region.region) || '#000000';
+      const regionColor = colorScale(region.region);
       
       // Add the line
       svg
@@ -184,30 +186,11 @@ export function useLineChart({ svgRef, data, startYear, endYear, setHoveredPoint
         });
     });
 
-    // Update legend to use the same random colors
-    const legend = svg
-      .append("g")
-      .attr("font-family", "sans-serif")
-      .attr("font-size", 12)
-      .attr("text-anchor", "start")
-      .selectAll("g")
-      .data(data)
-      .join("g")
-      .attr("transform", (d, i) => `translate(${width + 10},${i * 25})`);
 
-    legend
-      .append("rect")
-      .attr("x", 0)
-      .attr("width", 19)
-      .attr("height", 19)
-      .attr("fill", (d) => regionColorMap.get(d.region) || '#000000');
+  }, [data, endYear, startYear, svgRef, setHoveredPoint, colorScale]);
 
-    legend
-      .append("text")
-      .attr("x", 24)
-      .attr("y", 9.5)
-      .attr("dy", "0.32em")
-      .text((d) => d.region);
-
-  }, [data, endYear, startYear, svgRef, setHoveredPoint]);
+  return { 
+    colorScale,
+    chartDimensions, // Export the dimensions
+  };
 } 

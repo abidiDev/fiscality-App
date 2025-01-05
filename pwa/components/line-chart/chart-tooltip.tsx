@@ -7,8 +7,6 @@ interface ChartTooltipProps {
   hoveredPoint: HoveredPoint | null;
   startYear: number;
   endYear: number;
-  minRate: number;
-  maxRate: number;
 }
 
 export function ChartTooltip({ 
@@ -16,41 +14,43 @@ export function ChartTooltip({
   hoveredPoint, 
   startYear, 
   endYear,
-  minRate,
-  maxRate 
 }: ChartTooltipProps) {
+  
+  const sanitizeSelector = (str: string) => {
+    return str.replace(/[^a-z0-9]/gi, '-').toLowerCase();
+  };
+
   return (
     <TooltipProvider>
-      {data.map((region) =>
-        region.values.map((value) => (
-          <Tooltip
-            key={`${region.region}-${value.year}`}
-            open={
-              hoveredPoint?.region === String(region.region) &&
-              hoveredPoint?.year === value.year
-            }
+    {data.flatMap(region =>
+      region.values
+        .filter(value => value.year >= startYear && value.year <= endYear )
+        .map(value => (
+          <Tooltip 
+            key={`${sanitizeSelector(region.region)}-${value.year}}`} 
+            open={hoveredPoint?.region === region.region && hoveredPoint?.year === value.year}
           >
             <TooltipTrigger asChild>
               <div
                 className="absolute w-4 h-4"
                 style={{
-                  left: `${((value.year - startYear) / (endYear - startYear)) * 820 + 60}px`,
-                  top: `${(1 - (value.rate - minRate) / (maxRate - minRate)) * 520 + 40}px`,
-                  transform: "translate(-50%, -50%)",
-                  pointerEvents: "none",
+                  left: `${((value.year - startYear) / (endYear - startYear)) * 540 + 40}px`,
+                  top: `${(28 - value.rate) / 4 * 360 + 20}px`,
+                  transform: 'translate(-50%, -50%)',
+                  pointerEvents: 'none'
                 }}
               />
             </TooltipTrigger>
             <TooltipContent side="top">
               <div className="p-2 space-y-1">
-                <div className="font-bold">{String(region.region)}</div>
+                <div className="font-bold">{region.region}</div>
                 <div>Année: {value.year}</div>
-                <div>Taux: {value.rate}%</div>
+                <div>Taux: {value.rate.toFixed(2)}%</div>
               </div>
             </TooltipContent>
           </Tooltip>
         ))
-      )}
-    </TooltipProvider>
+    )}
+  </TooltipProvider>
   );
 } 

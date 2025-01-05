@@ -1,12 +1,9 @@
 export interface ScatterDataPoint {
   commune: string;
   rate: number;
-  volume: number;
+  vol: number;
 }
 
-export interface ScatterPlotProps {
-  data: ScatterDataPoint[];
-}
 
 export interface HoveredPoint extends ScatterDataPoint {
   x: number;

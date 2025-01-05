@@ -157,6 +157,7 @@ public function getTaxByRegion(Request $request): JsonResponse
      * )
      * @Route("/api/fiscal-data/graph2", name="graph2", methods={"GET"})
      */
+    #[Route('/api/fiscal-data/graph2', name: 'get_fiscal_data_graph2', methods: ['GET'])]
     public function graph2(Request $request): JsonResponse
     {
         $department = $request->query->get('department');

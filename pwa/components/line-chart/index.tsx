@@ -10,20 +10,32 @@ import {
 } from "../ui/card";
 import { useLineChart } from "@/hooks/useLineChart";
 import { ChartControls } from "./chart-controls";
-import type { HoveredPoint, LineChartData } from "./types";
+import type { HoveredPoint, LineChartData, LineDataPoint } from "./types";
 import { TaxTypes } from "@/constants";
 import { taxTypesArray } from "@/constants";
-import { ChartTooltip } from "./chart-tooltip";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
-
+import { ScrollArea } from "../ui/scroll-area";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import ChartSkeleton from "./chart-skelleton";
 
 export function getMinRate(data: LineChartData[]): number {
-  return Math.min(...data.flatMap((region) => region.values.map((point) => point.rate)));
+  return Math.min(
+    ...data.flatMap((region) => region.values.map((point) => point.rate))
+  );
 }
 
 export function getMaxRate(data: LineChartData[]): number {
-  return Math.max(...data.flatMap((region) => region.values.map((point) => point.rate)));
+  return Math.max(
+    ...data.flatMap((region) => region.values.map((point) => point.rate))
+  );
+}
+export function sanitizeSelector(str: string) {
+  return str.replace(/[^a-z0-9]/gi, "-").toLowerCase();
 }
 
 function LineChart() {
@@ -75,12 +87,27 @@ function LineChart() {
     }
   };
 
-  useLineChart({ svgRef, data, startYear, endYear, setHoveredPoint });
+  const { colorScale, chartDimensions } = useLineChart({
+    svgRef,
+    data,
+    startYear,
+    endYear,
+    setHoveredPoint,
+  });
 
-  
+  const getTooltipPosition = (value: LineDataPoint) => {
+    const xScale = (value.year - startYear) / (endYear - startYear);
+    const yScale =
+      (value.rate - Math.max(getMinRate(data) - 1, 0)) /
+      (Math.min(getMaxRate(data) + 1, 100) - Math.max(getMinRate(data) - 1, 0));
 
-  const minRate = Math.max(getMinRate(data) - 1, 0);
-  const maxRate = Math.min(getMaxRate(data) + 1, 100);
+    return {
+      left: `${chartDimensions.margin.left + xScale * chartDimensions.width}px`,
+      top: `${
+        chartDimensions.margin.top + (1 - yScale) * chartDimensions.height
+      }px`,
+    };
+  };
 
   return (
     <Card className="w-full max-w-6xl">
@@ -102,23 +129,85 @@ function LineChart() {
           onStartYearChange={(value) => handleStartYearChange(value)}
           onEndYearChange={(value) => handleEndYearChange(value)}
         />
-        <div className="relative" style={{ width: "1200px", height: "1000px" }}>
+        <div className="relative" style={{ width: "1000px", height: "600px" }}>
           {isLoading ? (
             <div className="absolute inset-0 flex items-center justify-center">
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <ChartSkeleton />
             </div>
           ) : (
-            <>
+            <div className="flex gap-3 items-start">
               <svg ref={svgRef} className="w-full h-full" />
-              <ChartTooltip 
-                data={data} 
-                hoveredPoint={hoveredPoint} 
-                startYear={startYear}
-                endYear={endYear}
-                minRate={minRate}
-                maxRate={maxRate}
-              />
-            </>
+              <TooltipProvider>
+                {data.flatMap((region) =>
+                  region.values
+                    .filter(
+                      (value) =>
+                        value.year >= startYear && value.year <= endYear
+                    )
+                    .map((value) => {
+                      const position = getTooltipPosition(value);
+                      return (
+                        <Tooltip
+                          key={`${sanitizeSelector(region.region)}-${
+                            value.year
+                          }`}
+                          open={
+                            hoveredPoint?.region === region.region &&
+                            hoveredPoint?.year === value.year
+                          }
+                        >
+                          <TooltipTrigger asChild>
+                            <div
+                              className="absolute w-4 h-4"
+                              style={{
+                                left: position.left,
+                                top: position.top,
+                                transform: "translate(-50%, -50%)",
+                                pointerEvents: "none",
+                              }}
+                            />
+                          </TooltipTrigger>
+                          <TooltipContent side="top">
+                            <div className="p-2 space-y-1">
+                              <div className="font-bold">{region.region}</div>
+                              <div>Année: {value.year}</div>
+                              <div>Taux: {value.rate.toFixed(2)}%</div>
+                            </div>
+                          </TooltipContent>
+                        </Tooltip>
+                      );
+                    })
+                )}
+              </TooltipProvider>
+              <ScrollArea className="h-[540px] w-[250px] rounded-md mt-9 border">
+                <div className="p-4">
+                  {data.map((region) => (
+                    <div
+                      key={region.region}
+                      className={`flex items-center gap-2 py-1 transition-opacity ${
+                        hoveredPoint && hoveredPoint.region !== region.region
+                          ? "opacity-50"
+                          : "opacity-100"
+                      }`}
+                      onMouseEnter={() =>
+                        setHoveredPoint({
+                          region: region.region,
+                          year: hoveredPoint?.year ?? 0,
+                          rate: hoveredPoint?.rate ?? 0,
+                        })
+                      }
+                      onMouseLeave={() => setHoveredPoint(null)}
+                    >
+                      <div
+                        className="w-3 h-3 rounded-full"
+                        style={{ backgroundColor: colorScale(region.region) }}
+                      />
+                      <span className="text-sm">{region.region}</span>
+                    </div>
+                  ))}
+                </div>
+              </ScrollArea>
+            </div>
           )}
         </div>
       </CardContent>
