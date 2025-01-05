@@ -187,6 +187,57 @@ public function getTaxByRegion(Request $request): JsonResponse
         }
     }
 
+    /**
+     * @OA\Get(
+     *     path="/api/graph1",
+     *     summary="Obtenir l'évolution fiscale pour un type de taxe sur une période donnée",
+     *     tags={"Fiscal Data"},
+     *     @OA\Parameter(
+     *         name="taxType",
+     *         in="query",
+     *         description="Type de taxe (e.g., cfe, fnb, fb, th)",
+     *         required=true,
+     *         @OA\Schema(type="string")
+     *     ),
+     *     @OA\Parameter(
+     *         name="startYear",
+     *         in="query",
+     *         description="Année de début (entre 2012 et 2022)",
+     *         required=true,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Parameter(
+     *         name="endYear",
+     *         in="query",
+     *         description="Année de fin (entre 2012 et 2022)",
+     *         required=true,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Retourne l'évolution des taxes pour un type donné sur une période",
+     *         @OA\JsonContent(
+     *             type="array",
+     *             @OA\Items(
+     *                 @OA\Property(property="year", type="integer"),
+     *                 @OA\Property(property="value", type="number")
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=400,
+     *         description="Paramètres invalides ou année hors des limites autorisées"
+     *     ),
+     *     @OA\Response(
+     *         response=405,
+     *         description="Erreur liée aux paramètres (e.g., type invalide, année début > année fin)"
+     *     ),
+     *     @OA\Response(
+     *         response=500,
+     *         description="Erreur interne du serveur"
+     *     )
+     * )
+     */
     #[Route('/api/graph1', name: 'api_graph1', methods: ['GET'])]
     public function getChartData(Request $request): JsonResponse
     {
