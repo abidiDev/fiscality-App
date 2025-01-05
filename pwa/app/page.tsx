@@ -74,7 +74,7 @@ export default function Home() {
       <div className="flex flex-col items-center justify-center gap-3">
         <LineChart />
         <ScatterPlot data={mockScatterPlotProps.data} />
-        <DonutChart data={mockDonutChartProps.data} />
+        <DonutChart />
       </div>
     </QueryClientProvider>
   );

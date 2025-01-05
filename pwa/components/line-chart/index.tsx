@@ -39,7 +39,7 @@ function LineChart() {
     refetchOnWindowFocus: false,
   });
 
-  const years = [2020, 2021, 2022, 2023];
+  const years =[2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022]
 
   const handleStartYearChange = (value: string) => {
     const newStartYear = Number(value);

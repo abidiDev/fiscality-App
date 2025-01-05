@@ -14,12 +14,10 @@ export function ScatterPlot({ data }: ScatterPlotProps) {
   const [hoveredCommune, setHoveredCommune] = useState<string | null>(null);
   const [department, setDepartment] = useState<FranceDepartments>(FranceDepartments.AIN);
   const [taxType, setTaxType] = useState<TaxTypes>(TaxTypes.TFPB);
-  const [year, setYear] = useState<number>(2020);
+  const [year, setYear] = useState<number>(2012);
 
-  const years = Array.from(
-    { length: new Date().getFullYear() - 2018 + 1 },
-    (_, i) => 2018 + i
-  );
+  const years =[2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022]
+
 
   useScatterPlot({
     svgRef,

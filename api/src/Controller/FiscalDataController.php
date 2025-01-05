@@ -175,3 +175,4 @@ class FiscalDataController
             $data = $chartService->getTaxEvolution($taxType, $startYear, $endYear);
             return $this->json($data, 200);
 }
+}
