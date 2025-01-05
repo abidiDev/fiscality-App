@@ -9,6 +9,11 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
 use OpenApi\Annotations as OA;
 
+
+
+/**
+ * @OA\Tag(name="Fiscal Data")
+ */
 class FiscalDataController
 {
     private Graph3Service $graph3Service; // Dépendance pour Graph3
@@ -47,49 +52,52 @@ class FiscalDataController
     /**
      * @OA\Get(
      *     path="/api/fiscal-data/graph2",
-     *     summary="Graphe 2: Récupération des données fiscales détaillées par département",
+     *     summary="Obtenir les données fiscales pour le graphique 2",
+     *     tags={"Fiscal Data"},
      *     @OA\Parameter(
-     *        name="department",
-     *        in="query",
-     *        description="Département à récupérer (ex, SEINE-MARITIME)",
-     *        required=true,
-     *        @OA\Schema(type="string")
+     *         name="department",
+     *         in="query",
+     *         description="Nom du département (e.g., SEINE-MARITIME)",
+     *         required=true,
+     *         @OA\Schema(type="string")
      *     ),
-     * 
-     *    @OA\Parameter(
-     *        name="taxType",
-     *        in="query",
-     *        description="Type de taxe (ex, th, fb, cfe)",
-     *        required=true,
-     *        @OA\Schema(type="string")
-     *     ),
-     * 
      *     @OA\Parameter(
-     *        name="year",
-     *        in="query",
-     *        description="Année (ex, 2020)",
-     *        required=true,
-     *        @OA\Schema(type="integer"))
-     *    ),
+     *         name="taxType",
+     *         in="query",
+     *         description="Type de taxe (e.g., th, fb, cfe, fnb)",
+     *         required=true,
+     *         @OA\Schema(type="string")
+     *     ),
+     *     @OA\Parameter(
+     *         name="year",
+     *         in="query",
+     *         description="Année (entre 2013 et 2022)",
+     *         required=true,
+     *         @OA\Schema(type="integer")
+     *     ),
      *     @OA\Response(
      *         response=200,
-     *         description="Graphe2: Données fiscales détaillées par département",
-     *        @OA\JsonContent(
-     *            type="array",
-     *            @OA\Items(
-     *                @OA\Property(property="commune", type="string"),
-     *                @OA\Property(property="rate", type="number"),
-     *                @OA\Property(property="vol", type="number"),
-     * 
-     *            )
-     *        )
-     *    )
+     *         description="Retourne les données fiscales",
+     *         @OA\JsonContent(
+     *             type="array",
+     *             @OA\Items(
+     *                 @OA\Property(property="commune", type="string"),
+     *                 @OA\Property(property="rate", type="number"),
+     *                 @OA\Property(property="vol", type="number")
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=400,
+     *         description="Paramètres invalides"
+     *     ),
+     *     @OA\Response(
+     *         response=500,
+     *         description="Erreur serveur"
+     *     )
      * )
      * @Route("/api/fiscal-data/graph2", name="graph2", methods={"GET"})
      */
-
-    // Endpoint pour Graph 2 - Récupération des données fiscales détaillées par département
-    #[Route('/api/fiscal-data/graph2', name: 'get_fiscal_data_graph2', methods: ['GET'])]
     public function graph2(Request $request): JsonResponse
     {
         $department = $request->query->get('department');

@@ -20,3 +20,7 @@ services:
         resource: '../src/Controller/'
         tags: ['controller.service_arguments']
 
+    App\Controller\FiscalDataController:
+        autowire: true
+        autoconfigure: true
+        public: true
