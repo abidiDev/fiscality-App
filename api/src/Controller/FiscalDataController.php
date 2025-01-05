@@ -130,48 +130,42 @@ class FiscalDataController
         }
     }
 
-        #[Route('/api/graph1', name: 'api_graph1', methods: ['GET'])]
-        public function getChartData(
-            Request $request,
-            Graph1Service $chartService,
+    #[Route('/api/graph1', name: 'api_graph1', methods: ['GET'])]
+    public function getChartData(Request $request): JsonResponse
+    {
+        $taxType = strtolower($request->query->get('taxType', ''));
+        $startYear = (int) $request->query->get('startYear');
+        $endYear = (int) $request->query->get('endYear');
 
-        ): JsonResponse {
-            $taxType = strtolower($request->query->get('taxType', ''));
-            $startYear = (int) $request->query->get('startYear');
-            $endYear   = (int) $request->query->get('endYear');
+        $allowedTypes = ['cfe', 'fnb', 'fb', 'th'];
+        if (!in_array($taxType, $allowedTypes, true)) {
+            return new JsonResponse(
+                [
+                    'error' => "The type should be one of: " . implode(', ', $allowedTypes)
+                ],
+                405
+            );
+        }
 
+        if ($startYear < 2012 || $startYear > 2022 || $endYear < 2012 || $endYear > 2022) {
+            return new JsonResponse(
+                [
+                    'error' => "La date de début et la date de fin doivent être comprises entre 2012 et 2022"
+                ],
+                405
+            );
+        }
 
-            $allowedTypes = ['cfe', 'fnb', 'fb', 'th'];
-            if (!in_array($taxType, $allowedTypes, true)) {
-                return $this->json(
-                    [
-                        'error' => "The type should be one of: " . implode(', ', $allowedTypes)
-                    ],
-                    405
-                );
-            }
+        if ($startYear > $endYear) {
+            return new JsonResponse(
+                [
+                    'error' => "L'année de début ne peut pas être supérieure à l'année de fin"
+                ],
+                405
+            );
+        }
 
-            // Vérifier le range pour l'année
-            if ($startYear < 2012 || $startYear > 2022 || $endYear < 2012 || $endYear > 2022) {
-                return $this->json(
-                    [
-                        'error' => "La date de début et la date de fin doivent être comprises entre 2012 et 2022"
-                    ],
-                    405
-                );
-            }
-
-            // Vérifier si startYear <= endYear
-            if ($startYear > $endYear) {
-                return $this->json(
-                    [
-                        'error' => "L'année de début ne peut pas être supérieure à l'année de fin"
-                    ],
-                    405
-                );
-            }
-
-            // Appeler le service
-            $data = $chartService->getTaxEvolution($taxType, $startYear, $endYear);
-            return $this->json($data, 200);
+        $data = $this->graph1Service->getTaxEvolution($taxType, $startYear, $endYear);
+        return new JsonResponse($data, 200);
+    }
 }
