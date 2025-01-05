@@ -28,29 +28,85 @@ class FiscalDataController
         $this->graph1Service = $graph1Service;
     }
 
-    // Endpoint pour Graph 3 - Récupération des données fiscales agrégées par région
-    #[Route('/api/fiscal-data/graph3/{taxType}/{year}', name: 'get_fiscal_data_graph3', methods: ['GET'])]
-    public function getTaxByRegion(string $taxType, int $year): JsonResponse
-    {
-        try {
-            // Vérifiez si l'année est valide
-            if ($year < 2012 || $year > 2023) {
-                return new JsonResponse([
-                    'error' => 'Year should be between 2012 and 2023'
-                ], JsonResponse::HTTP_BAD_REQUEST);
-            }
+/**
+ * @OA\Get(
+ *     path="/api/fiscal-data/graph3",
+ *     summary="Obtenir les données fiscales agrégées par région",
+ *     tags={"Fiscal Data"},
+ *     @OA\Parameter(
+ *         name="taxType",
+ *         in="query",
+ *         description="Type de taxe (e.g., th, fb, cfe, fnb)",
+ *         required=true,
+ *         @OA\Schema(type="string")
+ *     ),
+ *     @OA\Parameter(
+ *         name="year",
+ *         in="query",
+ *         description="Année (entre 2012 et 2023)",
+ *         required=true,
+ *         @OA\Schema(type="integer")
+ *     ),
+ *     @OA\Response(
+ *         response=200,
+ *         description="Retourne les données fiscales agrégées par région",
+ *         @OA\JsonContent(
+ *             type="array",
+ *             @OA\Items(
+ *                 @OA\Property(property="region", type="string"),
+ *                 @OA\Property(property="totalTax", type="number"),
+ *                 @OA\Property(property="details", type="array", @OA\Items(
+ *                     @OA\Property(property="subCategory", type="string"),
+ *                     @OA\Property(property="value", type="number")
+ *                 ))
+ *             )
+ *         )
+ *     ),
+ *     @OA\Response(
+ *         response=400,
+ *         description="Paramètres invalides ou année hors des limites autorisées"
+ *     ),
+ *     @OA\Response(
+ *         response=500,
+ *         description="Erreur serveur"
+ *     )
+ * )
+ */
+#[Route('/api/fiscal-data/graph3', name: 'get_fiscal_data_graph3', methods: ['GET'])]
+public function getTaxByRegion(Request $request): JsonResponse
+{
+    $taxType = $request->query->get('taxType');
+    $year = (int)$request->query->get('year');
 
-            // Appel du service Graph3
-            $data = $this->graph3Service->getTaxByRegion($taxType, $year);
-
-            return new JsonResponse($data, JsonResponse::HTTP_OK);
-        } catch (\InvalidArgumentException $e) {
+    try {
+        // Vérifiez si les paramètres requis sont présents
+        if (!$taxType || !$year) {
             return new JsonResponse([
-                'error' => $e->getMessage()
+                'error' => 'Paramètres manquants : taxType et year sont requis.'
             ], JsonResponse::HTTP_BAD_REQUEST);
         }
-    }
 
+        // Vérifiez si l'année est valide
+        if ($year < 2012 || $year > 2023) {
+            return new JsonResponse([
+                'error' => 'Year should be between 2012 and 2023'
+            ], JsonResponse::HTTP_BAD_REQUEST);
+        }
+
+        // Appel du service Graph3
+        $data = $this->graph3Service->getTaxByRegion($taxType, $year);
+
+        return new JsonResponse($data, JsonResponse::HTTP_OK);
+    } catch (\InvalidArgumentException $e) {
+        return new JsonResponse([
+            'error' => $e->getMessage()
+        ], JsonResponse::HTTP_BAD_REQUEST);
+    } catch (\Exception $e) {
+        return new JsonResponse([
+            'error' => 'Erreur interne du serveur'
+        ], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
+    }
+}
 
     /**
      * @OA\Get(
