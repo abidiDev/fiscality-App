@@ -1,19 +1,16 @@
 import { Dispatch, SetStateAction, useEffect } from "react";
 import * as d3 from "d3";
-import { FranceRegionsColors } from "@/constants";
-import { FranceRegions } from "@/constants";
 import { HoveredPoint, LineChartData, LineDataPoint } from "@/components/line-chart/types";
+import { getMaxRate, getMinRate } from "@/components/line-chart";
 
 function sanitizeClassName(str: string): string {
   return str.replace(/[^a-zA-Z0-9-]/g, "-");
 }
 
-function getMinRate(data: LineChartData[]): number {
-  return Math.min(...data.flatMap((region) => region.values.map((point) => point.rate)));
-}
-
-function getMaxRate(data: LineChartData[]): number {
-  return Math.max(...data.flatMap((region) => region.values.map((point) => point.rate)));
+function generateRandomColor(): string {
+  // Generate pastel colors for better visibility
+  const hue = Math.random() * 360;
+  return `hsl(${hue}, 70%, 60%)`;
 }
 
 interface UseLineChartProps {
@@ -26,14 +23,16 @@ interface UseLineChartProps {
 
 export function useLineChart({ svgRef, data, startYear, endYear, setHoveredPoint }: UseLineChartProps) {
   useEffect(() => {
+    // Add guard clauses
     if (!svgRef.current) return;
+    if (!Array.isArray(data) || data.length === 0) return;
 
     // Clear previous visualization
     d3.select(svgRef.current).selectAll("*").remove();
 
     const margin = { top: 40, right: 120, bottom: 40, left: 60 };
-    const width = 600 - margin.left - margin.right;
-    const height = 400 - margin.top - margin.bottom;
+    const width = 1000 - margin.left - margin.right;
+    const height = 600 - margin.top - margin.bottom;
 
     const svg = d3
       .select(svgRef.current)
@@ -137,38 +136,55 @@ export function useLineChart({ svgRef, data, startYear, endYear, setHoveredPoint
       .x((d) => x(d.year))
       .y((d) => y(d.rate));
 
+    // Create a color map for consistent colors per region
+    const regionColorMap = new Map(
+      data.map(region => [region.region, generateRandomColor()])
+    );
+
     // Add lines for each region
     data.forEach((region) => {
+      const regionColor = regionColorMap.get(region.region) || '#000000';
+      
       // Add the line
       svg
         .append("path")
         .datum(region.values)
         .attr("fill", "none")
-        .attr("stroke", FranceRegionsColors[region.region as FranceRegions])
+        .attr("stroke", regionColor)
         .attr("stroke-width", 2)
         .attr("d", line);
 
       // Add dots for each data point
       svg
-        .selectAll(`.dot-${sanitizeClassName(region.region)}`)
+        .selectAll(`.dot-${sanitizeClassName(String(region.region))}`)
         .data(region.values)
         .join("circle")
-        .attr("class", `dot-${sanitizeClassName(region.region)}`)
+        .attr("class", `dot-${sanitizeClassName(String(region.region))}`)
         .attr("cx", (d) => x(d.year))
         .attr("cy", (d) => y(d.rate))
         .attr("r", 4)
-        .attr("fill", FranceRegionsColors[region.region as FranceRegions])
-        .attr("stroke", "#fff")
+        .attr("fill", regionColor)
+        .attr("stroke", "white")
         .attr("stroke-width", 2)
-        .on("mouseover", (event, d) => {
-          setHoveredPoint({ ...d, region: region.region });
+        .on("mouseover", function(event, d) {
+          d3.select(this)
+            .attr("r", 6)
+            .attr("stroke-width", 3);
+          setHoveredPoint({
+            year: d.year,
+            rate: d.rate,
+            region: region.region
+          });
         })
-        .on("mouseout", () => {
+        .on("mouseout", function() {
+          d3.select(this)
+            .attr("r", 4)
+            .attr("stroke-width", 2);
           setHoveredPoint(null);
         });
     });
 
-    // Add legend
+    // Update legend to use the same random colors
     const legend = svg
       .append("g")
       .attr("font-family", "sans-serif")
@@ -184,7 +200,7 @@ export function useLineChart({ svgRef, data, startYear, endYear, setHoveredPoint
       .attr("x", 0)
       .attr("width", 19)
       .attr("height", 19)
-      .attr("fill", (d) => FranceRegionsColors[d.region as FranceRegions]);
+      .attr("fill", (d) => regionColorMap.get(d.region) || '#000000');
 
     legend
       .append("text")

@@ -2,7 +2,7 @@ import { TaxTypes } from "@/constants";
 
 export interface DonutDataPoint {
   region: string;
-  percentage: number;
+  rate: number;
 }
 
 export interface DonutChartProps {

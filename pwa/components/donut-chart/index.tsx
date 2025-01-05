@@ -19,7 +19,7 @@ export function DonutChart() {
   const svgRef = useRef<SVGSVGElement>(null) as React.RefObject<SVGSVGElement>;
   const [hoveredRegion, setHoveredRegion] = useState<string | null>(null);
   const [taxType, setTaxType] = useState<TaxTypes>(taxTypesArray[0]);
-  const [year, setYear] = useState<number>(2012);
+  const [year, setYear] = useState<number>(2013);
 
   const years = [
     2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022,
@@ -32,7 +32,8 @@ export function DonutChart() {
         `https://localhost:8443/api/fiscal-data/graph3/${taxType.toLowerCase()}/${year}`
       );
       const result = await response.json();
-      return result.data;
+      console.log("result: ",result);
+      return result;
     },
     staleTime: Infinity,
     gcTime: Infinity, // Previously cacheTime

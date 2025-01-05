@@ -28,7 +28,7 @@ export function ScatterPlot({ data }: ScatterPlotProps) {
   });
 
   return (
-    <Card className="w-full max-w-3xl">
+    <Card className="w-full border-none shadow-none max-w-3xl">
       <CardHeader>
         <CardTitle className="flex items-center justify-between">
           Relation entre le taux d'imposition et le volume collecté
@@ -47,7 +47,7 @@ export function ScatterPlot({ data }: ScatterPlotProps) {
           onTaxTypeChange={setTaxType}
           onYearChange={setYear}
         />
-        <div className="relative" style={{ width: "600px", height: "400px" }}>
+        <div className="relative" style={{ width: "1000px", height: "600px" }}>
           <svg ref={svgRef} className="w-full h-full" />
           <ChartTooltip data={data} hoveredCommune={hoveredCommune} />
         </div>

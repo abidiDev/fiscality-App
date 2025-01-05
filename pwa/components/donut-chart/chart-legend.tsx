@@ -1,4 +1,3 @@
-import { FranceRegions, FranceRegionsColors } from "@/constants";
 import { DonutDataPoint } from "./types";
 
 interface ChartLegendProps {
@@ -8,7 +7,7 @@ interface ChartLegendProps {
 
 export function ChartLegend({ data, hoveredRegion }: ChartLegendProps) {
   return (
-    <div className="absolute right-0 top-1/2 -translate-y-1/2 space-y-2 pr-4">
+    <div className="absolute right-0 top-0 space-y-2 pr-4">
       {data.map((item) => (
         <div
           key={item.region}
@@ -21,8 +20,8 @@ export function ChartLegend({ data, hoveredRegion }: ChartLegendProps) {
           <div
             className="w-3 h-3 rounded-full"
             style={{
-              backgroundColor: FranceRegionsColors[item.region as FranceRegions],
-            }}
+                backgroundColor: `hsl(${Math.random() * 360}, 70%, 50%)`,
+              }}
           />
           <span className="text-sm">{item.region}</span>
         </div>

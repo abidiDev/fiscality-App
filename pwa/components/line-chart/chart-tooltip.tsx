@@ -5,9 +5,20 @@ import { LineChartData } from "./types";
 interface ChartTooltipProps {
   data: LineChartData[];
   hoveredPoint: HoveredPoint | null;
+  startYear: number;
+  endYear: number;
+  minRate: number;
+  maxRate: number;
 }
 
-export function ChartTooltip({ data, hoveredPoint }: ChartTooltipProps) {
+export function ChartTooltip({ 
+  data, 
+  hoveredPoint, 
+  startYear, 
+  endYear,
+  minRate,
+  maxRate 
+}: ChartTooltipProps) {
   return (
     <TooltipProvider>
       {data.map((region) =>
@@ -15,7 +26,7 @@ export function ChartTooltip({ data, hoveredPoint }: ChartTooltipProps) {
           <Tooltip
             key={`${region.region}-${value.year}`}
             open={
-              hoveredPoint?.region === region.region &&
+              hoveredPoint?.region === String(region.region) &&
               hoveredPoint?.year === value.year
             }
           >
@@ -23,8 +34,8 @@ export function ChartTooltip({ data, hoveredPoint }: ChartTooltipProps) {
               <div
                 className="absolute w-4 h-4"
                 style={{
-                  left: `${((value.year - 2020) / 2) * 420 + 60}px`,
-                  top: `${((28 - value.rate) / 4) * 320 + 40}px`,
+                  left: `${((value.year - startYear) / (endYear - startYear)) * 820 + 60}px`,
+                  top: `${(1 - (value.rate - minRate) / (maxRate - minRate)) * 520 + 40}px`,
                   transform: "translate(-50%, -50%)",
                   pointerEvents: "none",
                 }}
@@ -32,7 +43,7 @@ export function ChartTooltip({ data, hoveredPoint }: ChartTooltipProps) {
             </TooltipTrigger>
             <TooltipContent side="top">
               <div className="p-2 space-y-1">
-                <div className="font-bold">{region.region}</div>
+                <div className="font-bold">{String(region.region)}</div>
                 <div>Année: {value.year}</div>
                 <div>Taux: {value.rate}%</div>
               </div>

@@ -169,4 +169,3 @@ class FiscalDataController
         return new JsonResponse($data, 200);
     }
 }
-}

@@ -47,8 +47,8 @@ export const FranceRegionsColors: Record<FranceRegions, string> = {
 };
 
 export enum TaxTypes {
-  FPNB = "FPNB", // Taxe Foncière sur les Propriétés Non Bâties
-  FPB = "FPB", // Taxe Foncière sur les Propriétés Bâties
+  FPNB = "FNB", // Taxe Foncière sur les Propriétés Non Bâties
+  FPB = "FB", // Taxe Foncière sur les Propriétés Bâties
   TH = "TH", // Taxe d'Habitation
   CFE = "CFE", // Cotisation Foncière des Entreprises
 }
