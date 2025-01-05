@@ -1,13 +1,11 @@
+"use client";
 import { DonutChart } from "@/components/donut-chart";
 import LineChart from "@/components/line-chart";
 import { ScatterPlot } from "@/components/scatter-plot";
+import { taxTypesArray } from "@/constants";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const mockLineChartProps = {
-  input: {
-    taxType: "CFE",
-    startYear: 2020,
-    endYear: 2022
-  },
   data: [
     {
       region: "Île-de-France",
@@ -68,12 +66,16 @@ const mockDonutChartProps = {
   ]
 };
 
+const queryClient = new QueryClient();
+
 export default function Home() {
   return (
-    <div className="flex flex-col items-center justify-center gap-3">
-      <LineChart data={mockLineChartProps.data} />
-      <ScatterPlot data={mockScatterPlotProps.data} />
-      <DonutChart data={mockDonutChartProps.data} />
-    </div>
+    <QueryClientProvider client={queryClient}>
+      <div className="flex flex-col items-center justify-center gap-3">
+        <LineChart />
+        <ScatterPlot data={mockScatterPlotProps.data} />
+        <DonutChart data={mockDonutChartProps.data} />
+      </div>
+    </QueryClientProvider>
   );
 }

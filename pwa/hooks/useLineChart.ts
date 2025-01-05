@@ -1,9 +1,8 @@
-import { useEffect } from "react";
+import { Dispatch, SetStateAction, useEffect } from "react";
 import * as d3 from "d3";
 import { FranceRegionsColors } from "@/constants";
 import { FranceRegions } from "@/constants";
-import { HoveredPoint, LineDataPoint } from "@/components/line-chart/types";
-import { LineChartData } from "@/components/line-chart/types";
+import { HoveredPoint, LineChartData, LineDataPoint } from "@/components/line-chart/types";
 
 function sanitizeClassName(str: string): string {
   return str.replace(/[^a-zA-Z0-9-]/g, "-");
@@ -22,12 +21,15 @@ interface UseLineChartProps {
   data: LineChartData[];
   startYear: number;
   endYear: number;
-  setHoveredPoint: (point: HoveredPoint | null) => void;
+  setHoveredPoint: Dispatch<SetStateAction<HoveredPoint | null>>;
 }
 
 export function useLineChart({ svgRef, data, startYear, endYear, setHoveredPoint }: UseLineChartProps) {
   useEffect(() => {
     if (!svgRef.current) return;
+
+    // Clear previous visualization
+    d3.select(svgRef.current).selectAll("*").remove();
 
     const margin = { top: 40, right: 120, bottom: 40, left: 60 };
     const width = 600 - margin.left - margin.right;

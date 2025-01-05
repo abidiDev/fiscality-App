@@ -10,7 +10,7 @@ interface ChartTooltipProps {
 export function ChartTooltip({ data, hoveredPoint }: ChartTooltipProps) {
   return (
     <TooltipProvider>
-      {data.flatMap((region) =>
+      {data.map((region) =>
         region.values.map((value) => (
           <Tooltip
             key={`${region.region}-${value.year}`}

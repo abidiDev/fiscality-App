@@ -1,13 +1,13 @@
-import { taxTypesArray } from "@/constants";
+import { taxTypesArray, TaxTypes } from "@/constants";
 import { Label } from "../ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 
 interface ChartControlsProps {
-  taxType: string;
+  taxType: TaxTypes;
   startYear: number;
   endYear: number;
   years: number[];
-  onTaxTypeChange: (value: string) => void;
+  onTaxTypeChange: (value: TaxTypes) => void;
   onStartYearChange: (value: string) => void;
   onEndYearChange: (value: string) => void;
 }
