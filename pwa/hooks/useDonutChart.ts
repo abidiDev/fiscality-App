@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import * as d3 from "d3";
-import { DonutDataPoint } from "@/components/donut-chart/types";
+import { DonutDataPoint } from "../components/donut-chart/types";
 
 interface UseDonutChartProps {
   svgRef: React.RefObject<SVGSVGElement>;
